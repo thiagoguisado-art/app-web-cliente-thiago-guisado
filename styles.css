@@ -1610,3 +1610,30 @@ body.dark .tarjeta-producto button:disabled {
     background-color: #3a3a3a;
     color: var(--color-texto-suave);
 }
+
+.detalle-modal--abierto {
+    visibility: visible;
+    opacity: 1;
+}
+
+.detalle-modal__caja .detalle-cerrar {
+    border: none;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.detalle-modal__info .detalle-categoria {
+    color: var(--color-texto-suave);
+}
+
+.detalle-comprar:disabled {
+    background-color: var(--color-texto-suave);
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+body.dark .detalle-comprar:disabled {
+    background-color: #3a3a3a;
+    color: var(--color-texto-suave);
+}

@@ -1,5 +1,23 @@
 const URL_PRODUCTOS = SUPABASE_URL + '/rest/v1/productos?select=*&order=id.asc';
 const ORDEN_CATEGORIAS = ['Celulares', 'Audio', 'Informática', 'Gaming', 'Smartwatch', 'Accesorios'];
+const IMAGENES_PRODUCTOS = {
+  5: 'https://commons.wikimedia.org/wiki/Special:FilePath/RGB_gaming_headset_on_desk_with_ambient_lighting.jpg?width=600',
+  6: 'https://commons.wikimedia.org/wiki/Special:FilePath/Mechanical_Keyboard.jpg?width=600',
+  7: 'https://commons.wikimedia.org/wiki/Special:FilePath/Logitech_M310_Wireless_Mouse.jpg?width=600',
+  8: 'https://commons.wikimedia.org/wiki/Special:FilePath/Computer_monitor_samsung.jpg?width=600',
+  9: 'https://commons.wikimedia.org/wiki/Special:FilePath/Logitech_Brio_301_webcam_HS1.jpg?width=600'
+};
+
+function obtenerImagenProducto(producto) {
+  const imagen = producto.imagen;
+  const esPlaceholder = !imagen || imagen.includes('placehold.co');
+
+  if (esPlaceholder && IMAGENES_PRODUCTOS[producto.id]) {
+    return IMAGENES_PRODUCTOS[producto.id];
+  }
+
+  return imagen;
+}
 
 let productosCompletos = [];
 let productosCargados = false;
@@ -38,13 +56,14 @@ function dibujarProductos(productos) {
 
     const tarjeta = document.createElement('article');
     tarjeta.className = 'tarjeta-producto';
+    tarjeta.dataset.id = producto.id;
 
     const enlace = document.createElement('div');
     enlace.className = 'tarjeta-enlace';
 
     const figura = document.createElement('figure');
     const imagen = document.createElement('img');
-    imagen.src = producto.imagen;
+    imagen.src = obtenerImagenProducto(producto);
     imagen.alt = 'Imagen de ' + producto.nombre;
     imagen.width = 300;
     imagen.height = 200;
@@ -391,7 +410,154 @@ async function cargarProductos() {
   }
 }
 
+let modalProducto = null;
+let productoModalActual = null;
+
+function crearModalProducto() {
+  const modal = document.createElement('div');
+  modal.className = 'detalle-modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'detalle-titulo');
+
+  const fondo = document.createElement('div');
+  fondo.className = 'detalle-fondo';
+
+  const caja = document.createElement('div');
+  caja.className = 'detalle-modal__caja';
+
+  const cerrar = document.createElement('button');
+  cerrar.type = 'button';
+  cerrar.className = 'detalle-cerrar';
+  cerrar.textContent = 'Cerrar';
+
+  const figura = document.createElement('figure');
+  const imagen = document.createElement('img');
+  figura.appendChild(imagen);
+
+  const info = document.createElement('div');
+  info.className = 'detalle-modal__info';
+
+  const titulo = document.createElement('h3');
+  titulo.id = 'detalle-titulo';
+
+  const categoria = document.createElement('p');
+  categoria.className = 'detalle-categoria';
+
+  const precio = document.createElement('p');
+  precio.className = 'detalle-precio';
+
+  const descripcion = document.createElement('p');
+  descripcion.className = 'detalle-descripcion';
+
+  const avisoStock = document.createElement('p');
+  avisoStock.className = 'sin-stock';
+  avisoStock.textContent = 'Sin stock';
+  avisoStock.hidden = true;
+
+  const agregar = document.createElement('button');
+  agregar.type = 'button';
+  agregar.className = 'detalle-comprar';
+  agregar.textContent = 'Agregar al carrito';
+
+  info.appendChild(titulo);
+  info.appendChild(categoria);
+  info.appendChild(precio);
+  info.appendChild(descripcion);
+  info.appendChild(avisoStock);
+  info.appendChild(agregar);
+
+  caja.appendChild(cerrar);
+  caja.appendChild(figura);
+  caja.appendChild(info);
+
+  modal.appendChild(fondo);
+  modal.appendChild(caja);
+
+  document.body.appendChild(modal);
+
+  cerrar.addEventListener('click', cerrarModalProducto);
+  fondo.addEventListener('click', cerrarModalProducto);
+
+  agregar.addEventListener('click', () => {
+    if (!productoModalActual || productoModalActual.stock === false) {
+      return;
+    }
+
+    agregarAlCarrito(
+      Number(productoModalActual.id),
+      productoModalActual.nombre,
+      Number(productoModalActual.precio)
+    );
+    cerrarModalProducto();
+  });
+
+  modalProducto = { modal, imagen, titulo, categoria, precio, descripcion, avisoStock, agregar };
+  return modalProducto;
+}
+
+function abrirModalProducto(producto) {
+  const referencias = modalProducto || crearModalProducto();
+  const sinStock = producto.stock === false;
+  const descripcion = producto.descripcion ? String(producto.descripcion).trim() : '';
+
+  productoModalActual = producto;
+
+  referencias.imagen.src = obtenerImagenProducto(producto);
+  referencias.imagen.alt = 'Imagen de ' + producto.nombre;
+  referencias.titulo.textContent = producto.nombre;
+  referencias.categoria.textContent = producto.categoria;
+  referencias.precio.textContent = formatearPrecioProducto(producto.precio);
+  referencias.descripcion.textContent = descripcion || 'Sin descripción disponible';
+  referencias.avisoStock.hidden = !sinStock;
+  referencias.agregar.disabled = sinStock;
+  referencias.modal.classList.add('detalle-modal--abierto');
+}
+
+function cerrarModalProducto() {
+  if (modalProducto) {
+    modalProducto.modal.classList.remove('detalle-modal--abierto');
+  }
+
+  productoModalActual = null;
+}
+
+function inicializarModalProducto() {
+  const contenedor = document.getElementById('contenedor-productos');
+
+  if (contenedor) {
+    contenedor.addEventListener('click', (evento) => {
+      if (evento.target.closest('button')) {
+        return;
+      }
+
+      const tarjeta = evento.target.closest('.tarjeta-producto');
+
+      if (!tarjeta) {
+        return;
+      }
+
+      const producto = productosCompletos.find((item) => Number(item.id) === Number(tarjeta.dataset.id));
+
+      if (producto) {
+        abrirModalProducto(producto);
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (evento) => {
+    if (evento.key !== 'Escape' || !modalProducto) {
+      return;
+    }
+
+    if (modalProducto.modal.classList.contains('detalle-modal--abierto')) {
+      cerrarModalProducto();
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   inicializarFiltros();
+  inicializarModalProducto();
   cargarProductos();
 });
