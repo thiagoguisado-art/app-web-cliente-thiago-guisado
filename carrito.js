@@ -118,10 +118,10 @@ function eliminarDelCarrito(id) {
   actualizarVista(carrito);
 }
 
-const contenedorProductos = document.getElementById('contenedor-productos');
+const zonaProductos = document.querySelector('main');
 
-if (contenedorProductos) {
-  contenedorProductos.addEventListener('click', (evento) => {
+if (zonaProductos) {
+  zonaProductos.addEventListener('click', (evento) => {
     const boton = evento.target.closest('button[data-id]');
 
     if (!boton) {
