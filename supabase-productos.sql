@@ -13,11 +13,11 @@ insert into public.productos (id, nombre, precio, categoria, stock, stock_cantid
   (2, 'Lenovo IdeaPad 5', 750000, 'Informática', true, 5, 'https://cdn.mos.cms.futurecdn.net/gKv6krJwHJ6ozNKhzF3wiW-1200-80.jpg'),
   (3, 'Sony WH-1000XM5', 420500, 'Audio', true, 12, 'https://cdn.mos.cms.futurecdn.net/uFyxeHLkjzqKWUqv6iynH9.jpeg'),
   (4, 'Xiaomi Watch S3', 185000, 'Smartwatch', true, 20, 'https://fdn2.gsmarena.com/vv/bigpic/xiaomi-watch-s3.jpg'),
-  (5, 'Audífonos Gamer RGB', 89999, 'Audio', true, null, 'https://placehold.co/300x200/ffffff/d32f2f?text=Audifonos+Gamer'),
-  (6, 'Teclado Mecánico Redragon', 64500, 'Gaming', true, null, 'https://placehold.co/300x200/ffffff/d32f2f?text=Teclado+Mecanico'),
-  (7, 'Mouse Inalámbrico Logitech', 32900, 'Accesorios', true, null, 'https://placehold.co/300x200/ffffff/d32f2f?text=Mouse+Inalambrico'),
-  (8, 'Monitor Samsung 27" 144Hz', 389000, 'Informática', true, null, 'https://placehold.co/300x200/ffffff/d32f2f?text=Monitor+27+144Hz'),
-  (9, 'Webcam Full HD', 45000, 'Accesorios', true, null, 'https://placehold.co/300x200/ffffff/d32f2f?text=Webcam+Full+HD');
+  (5, 'Audífonos Gamer RGB', 89999, 'Audio', true, null, 'https://commons.wikimedia.org/wiki/Special:FilePath/RGB_gaming_headset_on_desk_with_ambient_lighting.jpg?width=600'),
+  (6, 'Teclado Mecánico Redragon', 64500, 'Gaming', true, null, 'https://commons.wikimedia.org/wiki/Special:FilePath/Mechanical_Keyboard.jpg?width=600'),
+  (7, 'Mouse Inalámbrico Logitech', 32900, 'Accesorios', true, null, 'https://commons.wikimedia.org/wiki/Special:FilePath/Logitech_M310_Wireless_Mouse.jpg?width=600'),
+  (8, 'Monitor Samsung 27" 144Hz', 389000, 'Informática', true, null, 'https://commons.wikimedia.org/wiki/Special:FilePath/Computer_monitor_samsung.jpg?width=600'),
+  (9, 'Webcam Full HD', 45000, 'Accesorios', true, null, 'https://commons.wikimedia.org/wiki/Special:FilePath/Logitech_Brio_301_webcam_HS1.jpg?width=600');
 
 alter table public.productos enable row level security;
 
